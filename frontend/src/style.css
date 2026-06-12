@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
 
 /* ═══════════════════════════════════════════
    TOKENS — Paleta: Chumbo Quente
@@ -6,44 +6,36 @@
    Light: areia clara / branco quente
 ═══════════════════════════════════════════ */
 :root {
-  /* ── Fundos ── */
   --bg:           #131313;
   --surface:      #1C1C1C;
   --surface2:     #262626;
   --surface3:     #161616;
   --surface4:     #303030;
 
-  /* ── Bordas ── */
   --border:       rgba(255,255,255,0.06);
   --border-hover: rgba(255,255,255,0.11);
   --border-focus: rgba(160,160,160,0.45);
 
-  /* ── Texto ── */
   --text:         #EDEDED;
   --text-muted:   #666666;
   --text-dim:     #999999;
 
-  /* ── Accent: PEDRA CLARA ── */
-  --accent:       #9B9B9B;
-  --accent-dim:   #6E6E6E;
-  --accent-glow:  rgba(155,155,155,0.14);
-  --accent-glow2: rgba(155,155,155,0.06);
+  --accent:       #b6bbbd;
+  --accent-dim:   #8a9092;
+  --accent-glow:  rgba(182,187,189,0.14);
+  --accent-glow2: rgba(182,187,189,0.06);
 
-  /* ── Accent2: PEDRA MAIS CLARA ── */
-  --accent2:      #C0C0C0;
-  --accent2-glow: rgba(192,192,192,0.10);
+  --accent2:      #d0d4d6;
+  --accent2-glow: rgba(208,212,214,0.10);
 
-  /* ── Semânticos — MANTIDOS ── */
   --danger:       #f87171;
   --danger-glow:  rgba(248,113,113,0.15);
   --warning:      #fbbf24;
-  --purple:       #a0a0a0;
-  --purple-glow:  rgba(160,160,160,0.10);
+  --purple:       #b6bbbd;
+  --purple-glow:  rgba(182,187,189,0.10);
 
-  /* ── Sidebar ── */
   --sidebar-w:    72px;
 
-  /* ── Shape / Motion ── */
   --radius:       18px;
   --radius-sm:    11px;
   --radius-xs:    7px;
@@ -54,49 +46,55 @@
   --saldo-size: 38px;
 }
 
-/* ── TEMA CLARO: areia / branco quente ── */
 [data-theme="light"] {
-  /* ── Fundos linho escuro ── */
   --bg:           #CFC8BC;
   --surface:      #E0D8CC;
   --surface2:     #D4CCC0;
   --surface3:     #D8D0C4;
   --surface4:     #BEB6AA;
 
-  /* ── Bordas ── */
   --border:       rgba(60,45,30,0.12);
   --border-hover: rgba(60,45,30,0.22);
   --border-focus: rgba(78,64,56,0.50);
 
-  /* ── Texto ── */
   --text:         #18130E;
   --text-muted:   #6E6055;
   --text-dim:     #3E3028;
 
-  /* ── Accent: PEDRA ESCURA QUENTE ── */
-  --accent:       #4E4038;
-  --accent-dim:   #332820;
-  --accent-glow:  rgba(78,64,56,0.14);
-  --accent-glow2: rgba(78,64,56,0.07);
+  --accent:       #97a6ac;
+  --accent-dim:   #6e7f85;
+  --accent-glow:  rgba(151,166,172,0.18);
+  --accent-glow2: rgba(151,166,172,0.08);
 
-  /* ── Accent2: PEDRA MÉDIA ── */
-  --accent2:      #6B5C50;
-  --accent2-glow: rgba(107,92,80,0.12);
+  --accent2:      #b5c4ca;
+  --accent2-glow: rgba(181,196,202,0.14);
 
-  /* ── Semânticos — MANTIDOS ── */
   --danger:       #dc2626;
   --danger-glow:  rgba(220,38,38,0.10);
   --warning:      #d97706;
-  --purple:       #7A6A5C;
-  --purple-glow:  rgba(122,106,92,0.10);
+  --purple:       #97a6ac;
+  --purple-glow:  rgba(151,166,172,0.12);
 }
+/* Verde e vermelho mais vibrantes no claro */
+[data-theme="light"] .card-value.positive         { color: #1a7a3a; }
+[data-theme="light"] .card-value.negative         { color: #c0392b; }
+[data-theme="light"] .tx-amount.credit            { color: #1a7a3a; }
+[data-theme="light"] .tx-amount.debit             { color: #c0392b; }
+[data-theme="light"] .badge.up                    { background: rgba(26,122,58,0.13);  color: #1a7a3a; }
+[data-theme="light"] .badge.down                  { background: rgba(192,57,43,0.13);  color: #c0392b; }
+[data-theme="light"] .relatorio-total-value.positive { color: #1a7a3a; }
+[data-theme="light"] .relatorio-total-value.negative { color: #c0392b; }
+[data-theme="light"] .filter-chip.active          { background: rgba(26,122,58,0.13);  border-color: #1a7a3a; color: #1a7a3a; }
+[data-theme="light"] .filter-chip.active-red      { background: rgba(192,57,43,0.13);  border-color: #c0392b; color: #c0392b; }
+[data-theme="light"] .card-icon.green  { background: rgba(26,122,58,0.13); color: #1a7a3a; }
+[data-theme="light"] .card-icon.red    { background: rgba(192,57,43,0.13); color: #c0392b; }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -256,7 +254,7 @@ body[data-sidebar="closed"] { --sidebar-w: 72px; }
 /* Botão principal: gradiente cobre → âmbar (sem azul, sem teal) */
 .header-btn {
   height: 36px; padding: 0 16px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
+ background: linear-gradient(135deg, #b6bbbd, #d0d4d6);
   border: none; border-radius: var(--radius-sm);
   color: #13100D; font-family: inherit; font-size: 13px; font-weight: 700;
   cursor: pointer; display: flex; align-items: center; gap: 5px;

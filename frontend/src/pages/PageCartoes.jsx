@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import Header from "../components/Header";
+import ConnectBank from "../components/ConnectBank";
 
 /* ══════════════════════════════════════════════
    DADOS DE EXEMPLO (futuramente virão da API)
@@ -97,35 +98,12 @@ function CreditCard({ card, scale = 1, rotateY = 0, rotateX = 0, opacity = 1, zI
       overflow: "hidden",
       ...style,
     }}>
-      {/* Círculos decorativos */}
-      <div style={{
-        position: "absolute", top: -40, right: -40,
-        width: 180, height: 180, borderRadius: "50%",
-        background: "rgba(255,255,255,0.08)",
-      }} />
-      <div style={{
-        position: "absolute", bottom: -60, left: -20,
-        width: 200, height: 200, borderRadius: "50%",
-        background: "rgba(255,255,255,0.05)",
-      }} />
-      {/* Chip */}
-      <div style={{
-        width: 40, height: 30, borderRadius: 5,
-        background: "linear-gradient(135deg, #d4a844, #f0d070)",
-        marginBottom: 20,
-        boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-        position: "relative", zIndex: 1,
-      }} />
-      {/* Número */}
-      <div style={{
-        fontSize: 17, fontFamily: "'DM Mono', monospace",
-        color: "rgba(255,255,255,0.95)", letterSpacing: 3,
-        marginBottom: 16, position: "relative", zIndex: 1,
-        textShadow: "0 2px 8px rgba(0,0,0,0.2)",
-      }}>
+      <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
+      <div style={{ position: "absolute", bottom: -60, left: -20, width: 200, height: 200, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
+      <div style={{ width: 40, height: 30, borderRadius: 5, background: "linear-gradient(135deg, #d4a844, #f0d070)", marginBottom: 20, boxShadow: "0 2px 8px rgba(0,0,0,0.3)", position: "relative", zIndex: 1 }} />
+      <div style={{ fontSize: 17, fontFamily: "'DM Mono', monospace", color: "rgba(255,255,255,0.95)", letterSpacing: 3, marginBottom: 16, position: "relative", zIndex: 1, textShadow: "0 2px 8px rgba(0,0,0,0.2)" }}>
         {card.number}
       </div>
-      {/* Footer */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", position: "relative", zIndex: 1 }}>
         <div>
           <div style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 3 }}>Card Holder</div>
@@ -136,7 +114,6 @@ function CreditCard({ card, scale = 1, rotateY = 0, rotateX = 0, opacity = 1, zI
           <div style={{ fontSize: 13, fontWeight: 600, color: "#fff" }}>{card.expiry}</div>
         </div>
       </div>
-      {/* Bandeira */}
       <div style={{ position: "absolute", top: 22, right: 24, zIndex: 1 }}>
         {card.type === "visa" ? (
           <div style={{ fontSize: 22, fontWeight: 900, fontStyle: "italic", color: "rgba(255,255,255,0.9)", fontFamily: "serif", letterSpacing: -1 }}>VISA</div>
@@ -156,62 +133,34 @@ function CreditCard({ card, scale = 1, rotateY = 0, rotateX = 0, opacity = 1, zI
 ══════════════════════════════════════════════ */
 function CardCarousel({ cards, activeIdx, onSelect }) {
   const total = cards.length;
-
   return (
-    <div style={{
-      position: "relative",
-      width: 340,
-      height: 280,
-      perspective: "1200px",
-      perspectiveOrigin: "50% 40%",
-      flexShrink: 0,
-    }}>
+    <div style={{ position: "relative", width: 340, height: 280, perspective: "1200px", perspectiveOrigin: "50% 40%", flexShrink: 0 }}>
       {cards.map((card, i) => {
         const offset = i - activeIdx;
         const normalizedOffset = ((offset % total) + total) % total;
         const wrappedOffset = normalizedOffset > total / 2 ? normalizedOffset - total : normalizedOffset;
-
         const absOff = Math.abs(wrappedOffset);
         const isActive = wrappedOffset === 0;
-
-        let translateY = 0;
-        let translateZ = 0;
-        let scale = 1;
-        let opacity = 1;
-        let rotateX = 0;
-
+        let translateY = 0, translateZ = 0, scale = 1, opacity = 1, rotateX = 0;
         if (wrappedOffset === 0) {
           translateY = 0; translateZ = 60; scale = 1; opacity = 1; rotateX = 0;
         } else if (wrappedOffset === 1 || wrappedOffset === -1) {
-          translateY = wrappedOffset < 0 ? -130 : 130;
-          translateZ = -20; scale = 0.85; opacity = 0.7;
-          rotateX = wrappedOffset < 0 ? -18 : 18;
+          translateY = wrappedOffset < 0 ? -130 : 130; translateZ = -20; scale = 0.85; opacity = 0.7; rotateX = wrappedOffset < 0 ? -18 : 18;
         } else if (wrappedOffset === 2 || wrappedOffset === -2) {
-          translateY = wrappedOffset < 0 ? -220 : 220;
-          translateZ = -80; scale = 0.72; opacity = 0.35;
-          rotateX = wrappedOffset < 0 ? -30 : 30;
+          translateY = wrappedOffset < 0 ? -220 : 220; translateZ = -80; scale = 0.72; opacity = 0.35; rotateX = wrappedOffset < 0 ? -30 : 30;
         } else {
-          translateY = wrappedOffset < 0 ? -280 : 280;
-          translateZ = -120; scale = 0.6; opacity = 0;
-          rotateX = wrappedOffset < 0 ? -40 : 40;
+          translateY = wrappedOffset < 0 ? -280 : 280; translateZ = -120; scale = 0.6; opacity = 0; rotateX = wrappedOffset < 0 ? -40 : 40;
         }
-
         return (
           <div
             key={card.id}
             onClick={() => !isActive && onSelect(i)}
             style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              marginLeft: -160,
-              marginTop: -98,
+              position: "absolute", top: "50%", left: "50%", marginLeft: -160, marginTop: -98,
               transform: `translateY(${translateY}px) translateZ(${translateZ}px) rotateX(${rotateX}deg) scale(${scale})`,
-              opacity,
-              zIndex: 10 - absOff,
+              opacity, zIndex: 10 - absOff,
               transition: "all 0.55s cubic-bezier(0.34, 1.26, 0.64, 1)",
-              cursor: isActive ? "default" : "pointer",
-              transformStyle: "preserve-3d",
+              cursor: isActive ? "default" : "pointer", transformStyle: "preserve-3d",
             }}
           >
             <CreditCard card={card} />
@@ -237,14 +186,9 @@ function NavDots({ cards, activeIdx, onSelect }) {
             onClick={() => onSelect(i)}
             title={card.label}
             style={{
-              width: isActive ? 10 : 8,
-              height: isActive ? 10 : 8,
-              borderRadius: "50%",
-              background: isActive
-                ? `linear-gradient(135deg, ${g1}, ${g2})`
-                : "var(--surface4)",
-              cursor: "pointer",
-              transition: "all 0.3s cubic-bezier(0.34,1.56,0.64,1)",
+              width: isActive ? 10 : 8, height: isActive ? 10 : 8, borderRadius: "50%",
+              background: isActive ? `linear-gradient(135deg, ${g1}, ${g2})` : "var(--surface4)",
+              cursor: "pointer", transition: "all 0.3s cubic-bezier(0.34,1.56,0.64,1)",
               boxShadow: isActive ? `0 0 10px ${g1}88` : "none",
             }}
           />
@@ -260,12 +204,9 @@ function NavDots({ cards, activeIdx, onSelect }) {
 function CardSettings({ card }) {
   const [toggles, setToggles] = useState({ online: true, atm: true, abroad: false, contactless: true });
   const [g1, g2] = card.gradient;
-
   const toggle = (key) => setToggles(t => ({ ...t, [key]: !t[key] }));
-
   const usedPct = Math.round((card.used / card.limit) * 100);
   const available = card.limit - card.used;
-
   const settings = [
     { key: "online", label: "Pagamentos online", desc: "Permitir compras pela internet", icon: "🌐" },
     { key: "atm", label: "Saques em caixas", desc: "Saques em qualquer banco", icon: "🏧" },
@@ -275,19 +216,7 @@ function CardSettings({ card }) {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
-
-      {/* Mini card preview no topo */}
-      <div style={{
-        width: "100%",
-        height: 120,
-        borderRadius: 16,
-        background: `linear-gradient(135deg, ${g1} 0%, ${g2} 100%)`,
-        padding: "16px 20px",
-        position: "relative",
-        overflow: "hidden",
-        boxShadow: `0 16px 48px rgba(0,0,0,0.35)`,
-        transition: "all 0.55s cubic-bezier(0.34,1.26,0.64,1)",
-      }}>
+      <div style={{ width: "100%", height: 120, borderRadius: 16, background: `linear-gradient(135deg, ${g1} 0%, ${g2} 100%)`, padding: "16px 20px", position: "relative", overflow: "hidden", boxShadow: `0 16px 48px rgba(0,0,0,0.35)`, transition: "all 0.55s cubic-bezier(0.34,1.26,0.64,1)" }}>
         <div style={{ position: "absolute", top: -30, right: -30, width: 120, height: 120, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
         <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginBottom: 4, fontFamily: "'DM Mono', monospace" }}>{card.label}</div>
         <div style={{ fontSize: 15, fontFamily: "'DM Mono', monospace", color: "#fff", letterSpacing: 2, marginBottom: 8 }}>{card.number}</div>
@@ -303,11 +232,7 @@ function CardSettings({ card }) {
         </div>
       </div>
 
-      {/* Uso do limite */}
-      <div style={{
-        background: "var(--surface)", border: "1px solid var(--border)",
-        borderRadius: 14, padding: "16px 18px",
-      }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: "16px 18px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
           <div>
             <div style={{ fontSize: 10, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 4 }}>Usado</div>
@@ -322,19 +247,8 @@ function CardSettings({ card }) {
             </div>
           </div>
         </div>
-
-        {/* Barra de progresso */}
         <div style={{ height: 6, background: "var(--surface2)", borderRadius: 4, overflow: "hidden", marginBottom: 6 }}>
-          <div style={{
-            height: "100%",
-            width: `${usedPct}%`,
-            background: usedPct > 70
-              ? "linear-gradient(90deg, #f87171, #fb923c)"
-              : `linear-gradient(90deg, ${g1}, ${g2})`,
-            borderRadius: 4,
-            transition: "width 0.8s cubic-bezier(0.4,0,0.2,1)",
-            boxShadow: usedPct > 70 ? "0 0 8px rgba(248,113,113,0.4)" : `0 0 8px ${g1}55`,
-          }} />
+          <div style={{ height: "100%", width: `${usedPct}%`, background: usedPct > 70 ? "linear-gradient(90deg, #f87171, #fb923c)" : `linear-gradient(90deg, ${g1}, ${g2})`, borderRadius: 4, transition: "width 0.8s cubic-bezier(0.4,0,0.2,1)", boxShadow: usedPct > 70 ? "0 0 8px rgba(248,113,113,0.4)" : `0 0 8px ${g1}55` }} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <span style={{ fontSize: 11, color: "var(--text-muted)" }}>{usedPct}% utilizado</span>
@@ -342,24 +256,14 @@ function CardSettings({ card }) {
         </div>
       </div>
 
-      {/* Configurações / Toggles */}
-      <div style={{
-        background: "var(--surface)", border: "1px solid var(--border)",
-        borderRadius: 14, overflow: "hidden",
-      }}>
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, overflow: "hidden" }}>
         <div style={{ padding: "14px 18px", borderBottom: "1px solid var(--border)" }}>
           <span style={{ fontSize: 13, fontWeight: 600 }}>Configurações do cartão</span>
         </div>
         {settings.map((s, i) => (
           <div
             key={s.key}
-            style={{
-              display: "flex", alignItems: "center", gap: 12,
-              padding: "13px 18px",
-              borderBottom: i < settings.length - 1 ? "1px solid var(--border)" : "none",
-              transition: "background 0.15s",
-              cursor: "pointer",
-            }}
+            style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 18px", borderBottom: i < settings.length - 1 ? "1px solid var(--border)" : "none", transition: "background 0.15s", cursor: "pointer" }}
             onClick={() => toggle(s.key)}
             onMouseEnter={e => e.currentTarget.style.background = "var(--surface2)"}
             onMouseLeave={e => e.currentTarget.style.background = ""}
@@ -369,26 +273,12 @@ function CardSettings({ card }) {
               <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 1 }}>{s.label}</div>
               <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{s.desc}</div>
             </div>
-            {/* Toggle */}
-            <div style={{
-              width: 40, height: 22, borderRadius: 11,
-              background: toggles[s.key] ? `linear-gradient(135deg, ${g1}, ${g2})` : "var(--surface4)",
-              position: "relative", transition: "all 0.25s",
-              flexShrink: 0,
-              boxShadow: toggles[s.key] ? `0 0 10px ${g1}55` : "none",
-            }}>
-              <div style={{
-                width: 16, height: 16, borderRadius: "50%", background: "#fff",
-                position: "absolute", top: 3,
-                left: toggles[s.key] ? 21 : 3,
-                transition: "left 0.25s cubic-bezier(0.34,1.56,0.64,1)",
-                boxShadow: "0 1px 4px rgba(0,0,0,0.3)",
-              }} />
+            <div style={{ width: 40, height: 22, borderRadius: 11, background: toggles[s.key] ? `linear-gradient(135deg, ${g1}, ${g2})` : "var(--surface4)", position: "relative", transition: "all 0.25s", flexShrink: 0, boxShadow: toggles[s.key] ? `0 0 10px ${g1}55` : "none" }}>
+              <div style={{ width: 16, height: 16, borderRadius: "50%", background: "#fff", position: "absolute", top: 3, left: toggles[s.key] ? 21 : 3, transition: "left 0.25s cubic-bezier(0.34,1.56,0.64,1)", boxShadow: "0 1px 4px rgba(0,0,0,0.3)" }} />
             </div>
           </div>
         ))}
       </div>
-
     </div>
   );
 }
@@ -396,39 +286,33 @@ function CardSettings({ card }) {
 /* ══════════════════════════════════════════════
    PAINEL TRANSAÇÕES
 ══════════════════════════════════════════════ */
-function CardTransactions({ card }) {
-  const [g1] = card.gradient;
+function CardTransactions({ card, realTransactions = [] }) {
+  // Usa dados reais se tiver, senão usa mock
+  const transactions = realTransactions.length > 0
+    ? realTransactions.slice(0, 8).map(tx => ({
+        name: tx.description || tx.name || "Transação",
+        amount: Math.abs(tx.amount),
+        date: new Date(tx.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }),
+        icon: "💳",
+      }))
+    : card.transactions;
+
   return (
-    <div style={{
-      background: "var(--surface)", border: "1px solid var(--border)",
-      borderRadius: 14, overflow: "hidden",
-    }}>
-      <div style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "14px 18px", borderBottom: "1px solid var(--border)",
-      }}>
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, overflow: "hidden" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontSize: 13, fontWeight: 600 }}>Últimas transações</span>
-        <span style={{ fontSize: 11, color: "var(--accent)", cursor: "pointer" }}>Ver todas →</span>
+        <span style={{ fontSize: 11, color: realTransactions.length > 0 ? "var(--accent)" : "var(--text-muted)" }}>
+          {realTransactions.length > 0 ? `${realTransactions.length} reais ✓` : "dados de exemplo"}
+        </span>
       </div>
-      {card.transactions.map((tx, i) => (
+      {transactions.map((tx, i) => (
         <div
           key={i}
-          style={{
-            display: "flex", alignItems: "center", gap: 12,
-            padding: "11px 18px",
-            borderBottom: i < card.transactions.length - 1 ? "1px solid var(--border)" : "none",
-            transition: "background 0.15s",
-            animation: `fadeUp 0.35s ${i * 0.07}s ease both`,
-          }}
+          style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 18px", borderBottom: i < transactions.length - 1 ? "1px solid var(--border)" : "none", transition: "background 0.15s", animation: `fadeUp 0.35s ${i * 0.07}s ease both` }}
           onMouseEnter={e => e.currentTarget.style.background = "var(--surface2)"}
           onMouseLeave={e => e.currentTarget.style.background = ""}
         >
-          <div style={{
-            width: 36, height: 36, borderRadius: 10,
-            background: "var(--surface2)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 16, flexShrink: 0,
-          }}>
+          <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--surface2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>
             {tx.icon}
           </div>
           <div style={{ flex: 1 }}>
@@ -450,6 +334,8 @@ function CardTransactions({ card }) {
 export default function PageCartoes() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [prevIdx, setPrevIdx] = useState(null);
+  const [realTransactions, setRealTransactions] = useState([]);
+  const [syncing, setSyncing] = useState(false);
   const activeCard = SAMPLE_CARDS[activeIdx];
 
   const handleSelect = (idx) => {
@@ -460,7 +346,22 @@ export default function PageCartoes() {
   const prev = () => handleSelect((activeIdx - 1 + SAMPLE_CARDS.length) % SAMPLE_CARDS.length);
   const next = () => handleSelect((activeIdx + 1) % SAMPLE_CARDS.length);
 
-  // Navegação por teclado
+  async function handleBankConnected(itemId) {
+    setSyncing(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`http://localhost:3001/api/openfinance/sync/${itemId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      setRealTransactions(data.transactions || []);
+    } catch (err) {
+      console.error("Erro ao buscar transações:", err);
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   useEffect(() => {
     const handler = (e) => {
       if (e.key === "ArrowUp" || e.key === "ArrowLeft") prev();
@@ -474,16 +375,26 @@ export default function PageCartoes() {
     <div className="page">
       <Header title="Cartões 💳" />
 
+      {/* ── Barra de conexão com banco real ── */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, padding: "14px 18px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14 }}>
+        <ConnectBank onSuccess={handleBankConnected} />
+        {syncing && (
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>⏳ Buscando transações...</span>
+        )}
+        {!syncing && realTransactions.length > 0 && (
+          <span style={{ fontSize: 12, color: "var(--accent)" }}>✅ {realTransactions.length} transações importadas do Nubank</span>
+        )}
+        {!syncing && realTransactions.length === 0 && (
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Conecte seu banco para ver transações reais</span>
+        )}
+      </div>
+
       <div style={{ display: "grid", gridTemplateColumns: "420px 1fr", gap: 20, alignItems: "start" }}>
 
         {/* COLUNA ESQUERDA: Carrossel */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
-          {/* Label do cartão ativo */}
-          <div style={{
-            display: "flex", justifyContent: "space-between", alignItems: "center",
-            padding: "0 4px",
-          }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 4px" }}>
             <div>
               <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.3px" }}>{activeCard.label}</div>
               <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
@@ -495,79 +406,35 @@ export default function PageCartoes() {
             </div>
           </div>
 
-          {/* Carrossel + dots */}
-          <div style={{
-            display: "flex", gap: 24, alignItems: "center",
-            background: "var(--surface)", border: "1px solid var(--border)",
-            borderRadius: 20, padding: "32px 24px",
-            position: "relative", overflow: "hidden",
-          }}>
-            {/* Glow de fundo */}
-            <div style={{
-              position: "absolute", top: "30%", left: "30%",
-              width: 200, height: 200, borderRadius: "50%",
-              background: `radial-gradient(circle, ${activeCard.gradient[0]}22, transparent 70%)`,
-              pointerEvents: "none",
-              transition: "background 0.6s ease",
-            }} />
+          <div style={{ display: "flex", gap: 24, alignItems: "center", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 20, padding: "32px 24px", position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", top: "30%", left: "30%", width: 200, height: 200, borderRadius: "50%", background: `radial-gradient(circle, ${activeCard.gradient[0]}22, transparent 70%)`, pointerEvents: "none", transition: "background 0.6s ease" }} />
 
-            {/* Botão prev */}
             <button
               onClick={prev}
-              style={{
-                position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)",
-                width: 32, height: 32, borderRadius: "50%",
-                background: "var(--surface2)", border: "1px solid var(--border)",
-                color: "var(--text)", fontSize: 16, cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                zIndex: 20, transition: "all 0.2s",
-              }}
+              style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: "50%", background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20, transition: "all 0.2s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--surface4)"; e.currentTarget.style.borderColor = "var(--border-hover)"; }}
               onMouseLeave={e => { e.currentTarget.style.background = "var(--surface2)"; e.currentTarget.style.borderColor = "var(--border)"; }}
-            >
-              ‹
-            </button>
+            >‹</button>
 
-            {/* Carrossel 3D */}
-            <div style={{
-              flex: 1, display: "flex", justifyContent: "center",
-              transformStyle: "preserve-3d",
-            }}>
-              <CardCarousel
-                cards={SAMPLE_CARDS}
-                activeIdx={activeIdx}
-                onSelect={handleSelect}
-              />
+            <div style={{ flex: 1, display: "flex", justifyContent: "center", transformStyle: "preserve-3d" }}>
+              <CardCarousel cards={SAMPLE_CARDS} activeIdx={activeIdx} onSelect={handleSelect} />
             </div>
 
-            {/* Dots */}
             <NavDots cards={SAMPLE_CARDS} activeIdx={activeIdx} onSelect={handleSelect} />
 
-            {/* Botão next */}
             <button
               onClick={next}
-              style={{
-                position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
-                width: 32, height: 32, borderRadius: "50%",
-                background: "var(--surface2)", border: "1px solid var(--border)",
-                color: "var(--text)", fontSize: 16, cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                zIndex: 20, transition: "all 0.2s",
-              }}
+              style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: "50%", background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20, transition: "all 0.2s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--surface4)"; e.currentTarget.style.borderColor = "var(--border-hover)"; }}
               onMouseLeave={e => { e.currentTarget.style.background = "var(--surface2)"; e.currentTarget.style.borderColor = "var(--border)"; }}
-            >
-              ›
-            </button>
+            >›</button>
           </div>
 
-          {/* Hint de navegação */}
           <p style={{ textAlign: "center", fontSize: 11, color: "var(--text-muted)", margin: 0 }}>
             Clique nos cartões ou use ← → para navegar
           </p>
 
-          {/* Transações do cartão ativo */}
-          <CardTransactions key={activeCard.id} card={activeCard} />
+          <CardTransactions key={activeCard.id} card={activeCard} realTransactions={realTransactions} />
         </div>
 
         {/* COLUNA DIREITA: Settings + limite */}

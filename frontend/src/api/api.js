@@ -10,11 +10,19 @@ function buildQuery(params = {}) {
   return str ? `?${str}` : "";
 }
 
+/* ─── Headers de autenticação (token JWT salvo no login) ─── */
+function authHeaders() {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 /* ─── TRANSACTIONS ─── */
 
 // Busca transações com filtros opcionais: { type, category, month, year, limit }
 export async function getTransactions(filters = {}) {
-  const res = await fetch(`${BASE_URL}/transactions${buildQuery(filters)}`);
+  const res = await fetch(`${BASE_URL}/transactions${buildQuery(filters)}`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao buscar transações.");
   return res.json();
 }
@@ -23,7 +31,7 @@ export async function getTransactions(filters = {}) {
 export async function createTransaction(data) {
   const res = await fetch(`${BASE_URL}/transactions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Erro ao criar transação.");
@@ -32,7 +40,10 @@ export async function createTransaction(data) {
 
 // Remove uma transação pelo ID
 export async function deleteTransaction(id) {
-  const res = await fetch(`${BASE_URL}/transactions/${id}`, { method: "DELETE" });
+  const res = await fetch(`${BASE_URL}/transactions/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao remover transação.");
   return res.json();
 }
@@ -41,14 +52,18 @@ export async function deleteTransaction(id) {
 
 // Sumário por mês do ano: { 1: { credit, debit }, 2: {...}, ... }
 export async function getSummary(year) {
-  const res = await fetch(`${BASE_URL}/transactions/summary${buildQuery({ year })}`);
+  const res = await fetch(`${BASE_URL}/transactions/summary${buildQuery({ year })}`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao buscar sumário.");
   return res.json();
 }
 
 // Totais por categoria: [{ _id, total, icon, type }]
 export async function getByCategory(filters = {}) {
-  const res = await fetch(`${BASE_URL}/transactions/by-category${buildQuery(filters)}`);
+  const res = await fetch(`${BASE_URL}/transactions/by-category${buildQuery(filters)}`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao buscar por categoria.");
   return res.json();
 }
@@ -79,7 +94,9 @@ export async function registerUser({ name, email, password }) {
 /* ─── BILLS ─── */
 
 export async function getBills() {
-  const res = await fetch(`${BASE_URL}/bills`);
+  const res = await fetch(`${BASE_URL}/bills`, {
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao buscar contas.");
   return res.json();
 }
@@ -87,7 +104,7 @@ export async function getBills() {
 export async function createBill(data) {
   const res = await fetch(`${BASE_URL}/bills`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Erro ao criar conta.");
@@ -95,13 +112,19 @@ export async function createBill(data) {
 }
 
 export async function payBill(id) {
-  const res = await fetch(`${BASE_URL}/bills/${id}/pay`, { method: "PATCH" });
+  const res = await fetch(`${BASE_URL}/bills/${id}/pay`, {
+    method: "PATCH",
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao marcar como paga.");
   return res.json();
 }
 
 export async function deleteBill(id) {
-  const res = await fetch(`${BASE_URL}/bills/${id}`, { method: "DELETE" });
+  const res = await fetch(`${BASE_URL}/bills/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error("Erro ao remover conta.");
   return res.json();
 }

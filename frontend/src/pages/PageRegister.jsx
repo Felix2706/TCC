@@ -2,30 +2,29 @@ import { useState } from "react";
 import { registerUser } from "../api/api.js";
 
 export default function PageRegister({ onRegister, onGoLogin }) {
-  const [form, setForm]       = useState({ name:"", email:"", password:"", confirm:"" });
+  const [form, setForm]       = useState({ name: "", email: "", password: "", confirm: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
   const [success, setSuccess] = useState(false);
   const [userName, setUserName] = useState("");
+  const [showPass, setShowPass] = useState(false);
 
-  const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleSubmit = async () => {
     setError("");
-    if (!form.name.trim())    return setError("Informe seu nome.");
-    if (!form.email.trim())   return setError("Informe seu e-mail.");
-    if (!form.password)       return setError("Informe uma senha.");
-    if (form.password.length < 6) return setError("Senha deve ter no mínimo 6 caracteres.");
+    if (!form.name.trim())              return setError("Informe seu nome.");
+    if (!form.email.trim())             return setError("Informe seu e-mail.");
+    if (!form.password)                 return setError("Informe uma senha.");
+    if (form.password.length < 6)       return setError("Senha deve ter no mínimo 6 caracteres.");
     if (form.password !== form.confirm) return setError("As senhas não coincidem.");
 
     setLoading(true);
     try {
       const data = await registerUser({ name: form.name, email: form.email, password: form.password });
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userName", data.name);
       setUserName(data.name);
       setSuccess(true);
-      setTimeout(() => onRegister(data.name), 2000);
+      setTimeout(() => onRegister(), 2000);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,127 +33,278 @@ export default function PageRegister({ onRegister, onGoLogin }) {
   };
 
   return (
-    <div style={styles.root}>
-      <div style={{ ...styles.orb, ...styles.orb1 }} />
-      <div style={{ ...styles.orb, ...styles.orb2 }} />
+    <div style={s.root}>
+      {/* background orbs */}
+      <div style={{ ...s.orb, top: -100, left: -100, width: 400, height: 400, background: "radial-gradient(circle, rgba(13,154,108,0.08) 0%, transparent 70%)" }} />
+      <div style={{ ...s.orb, bottom: -80, right: -80, width: 350, height: 350, background: "radial-gradient(circle, rgba(31,122,92,0.06) 0%, transparent 70%)" }} />
 
-      <div style={styles.center}>
-        <div style={styles.card}>
-          {/* Brand */}
-          <div style={styles.brand}>
-            <div style={styles.brandIcon}>💸</div>
-            <div>
-              <div style={styles.brandName}>FinanceOS</div>
-              <div style={styles.brandTag}>Crie sua conta grátis</div>
-            </div>
+      <div style={s.center}>
+        {/* Logo */}
+        <div style={s.logo}>
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <path d="M8 28 L18 8 L28 18 L20 28 Z" fill="#13253b"/>
+            <path d="M20 8 Q30 4 32 14 Q28 10 22 14 Z" fill="#0d9a6c"/>
+          </svg>
+          <span style={s.logoText}>LUXOS<span style={s.logoPay}>PAY</span></span>
+        </div>
+
+        <div style={s.card}>
+          <div style={s.cardHeader}>
+            <div style={s.cardTitle}>Criar conta</div>
+            <div style={s.cardSub}>Comece a controlar suas finanças hoje</div>
           </div>
 
-          <div style={styles.cardTitle}>Criar conta</div>
-          <div style={styles.cardSub}>Comece a controlar suas finanças hoje</div>
-
           {/* Nome */}
-          <div style={styles.fieldWrap}>
-            <label style={styles.label}>Primeiro nome</label>
-            <div style={{ position:"relative", marginTop:7 }}>
-              <span style={styles.inputIcon}>👤</span>
-              <input style={styles.input} name="name" placeholder="Gustavo"
-                value={form.name} onChange={handleChange}
-                onKeyDown={e => e.key === "Enter" && handleSubmit()} />
-            </div>
+          <div style={s.field}>
+            <label style={s.label}>Nome</label>
+            <input
+              style={s.input}
+              name="name"
+              placeholder="Gustavo"
+              value={form.name}
+              onChange={handleChange}
+              onKeyDown={e => e.key === "Enter" && handleSubmit()}
+            />
           </div>
 
           {/* Email */}
-          <div style={styles.fieldWrap}>
-            <label style={styles.label}>E-mail</label>
-            <div style={{ position:"relative", marginTop:7 }}>
-              <span style={styles.inputIcon}>✉</span>
-              <input style={styles.input} name="email" type="email" placeholder="voce@email.com"
-                value={form.email} onChange={handleChange}
-                onKeyDown={e => e.key === "Enter" && handleSubmit()} />
+          <div style={s.field}>
+            <label style={s.label}>E-mail</label>
+            <input
+              style={s.input}
+              name="email"
+              type="email"
+              placeholder="voce@email.com"
+              value={form.email}
+              onChange={handleChange}
+              onKeyDown={e => e.key === "Enter" && handleSubmit()}
+            />
+          </div>
+
+          {/* Senha + Confirmar */}
+          <div style={{ display: "flex", gap: 12 }}>
+            <div style={{ ...s.field, flex: 1 }}>
+              <label style={s.label}>Senha</label>
+              <div style={{ position: "relative" }}>
+                <input
+                  style={{ ...s.input, paddingRight: 40 }}
+                  name="password"
+                  type={showPass ? "text" : "password"}
+                  placeholder="Min. 6 caracteres"
+                  value={form.password}
+                  onChange={handleChange}
+                  onKeyDown={e => e.key === "Enter" && handleSubmit()}
+                />
+                <button style={s.eyeBtn} onClick={() => setShowPass(v => !v)} tabIndex={-1}>
+                  {showPass ? "🙈" : "👁"}
+                </button>
+              </div>
+            </div>
+            <div style={{ ...s.field, flex: 1 }}>
+              <label style={s.label}>Confirmar</label>
+              <input
+                style={s.input}
+                name="confirm"
+                type="password"
+                placeholder="Repita a senha"
+                value={form.confirm}
+                onChange={handleChange}
+                onKeyDown={e => e.key === "Enter" && handleSubmit()}
+              />
             </div>
           </div>
 
-          {/* Senha + Confirmar lado a lado */}
-          <div style={{ display:"flex", gap:10 }}>
-            <div style={{ ...styles.fieldWrap, flex:1 }}>
-              <label style={styles.label}>Senha</label>
-              <div style={{ position:"relative", marginTop:7 }}>
-                <span style={styles.inputIcon}>🔒</span>
-                <input style={styles.input} name="password" type="password" placeholder="Min. 6 caracteres"
-                  value={form.password} onChange={handleChange}
-                  onKeyDown={e => e.key === "Enter" && handleSubmit()} />
-              </div>
-            </div>
-            <div style={{ ...styles.fieldWrap, flex:1 }}>
-              <label style={styles.label}>Confirmar</label>
-              <div style={{ position:"relative", marginTop:7 }}>
-                <span style={styles.inputIcon}>🔒</span>
-                <input style={styles.input} name="confirm" type="password" placeholder="Repita a senha"
-                  value={form.confirm} onChange={handleChange}
-                  onKeyDown={e => e.key === "Enter" && handleSubmit()} />
-              </div>
-            </div>
-          </div>
+          {error && <div style={s.errorBox}>{error}</div>}
 
-          {error && <div style={styles.errorMsg}>{error}</div>}
-
-          <button style={{ ...styles.btn, ...(loading ? styles.btnLoading : {}) }}
-            onClick={handleSubmit} disabled={loading}>
-            {loading ? <span style={styles.spinner} /> : "Criar minha conta →"}
+          <button
+            style={{ ...s.btnPrimary, ...(loading ? s.btnDisabled : {}) }}
+            onClick={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? <span style={s.spinner} /> : "Criar conta →"}
           </button>
 
-          <div style={styles.cardFoot}>
+          <div style={s.footer}>
             Já tem conta?{" "}
-            <span style={styles.cardFootLink} onClick={onGoLogin}>Entrar</span>
+            <span style={s.link} onClick={onGoLogin}>Entrar</span>
           </div>
         </div>
       </div>
 
-      {/* Success */}
       {success && (
-        <div style={styles.successOverlay}>
-          <div style={styles.successInner}>
-            <div style={styles.successCheck}>✓</div>
-            <div style={styles.successTitle}>Conta criada!</div>
-            <div style={styles.successSub}>Bem-vindo ao FinanceOS, {userName} 🎉</div>
-            <div style={styles.progressBar}><div style={styles.progressFill} /></div>
-            <div style={styles.redirectText}>Abrindo seu painel...</div>
+        <div style={s.overlay}>
+          <div style={{ textAlign: "center" }}>
+            <div style={s.overlayIcon}>✓</div>
+            <div style={s.overlayTitle}>Conta criada!</div>
+            <div style={s.overlaySub}>Bem-vindo ao LuxosPay, {userName} 🎉</div>
+            <div style={s.overlayBar}><div style={s.overlayFill} /></div>
           </div>
         </div>
       )}
+
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        input::placeholder { color: #5d776d; }
+        input:focus { outline: none; border-color: #0d9a6c !important; box-shadow: 0 0 0 3px rgba(13,154,108,0.15); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fillBar { to { width: 100%; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      `}</style>
     </div>
   );
 }
 
-const styles = {
-  root:     { position:"relative", width:"100vw", height:"100vh", background:"#04080f", color:"#eef2f8", fontFamily:"'DM Sans',sans-serif", overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center" },
-  orb:      { position:"absolute", borderRadius:"50%", pointerEvents:"none" },
-  orb1:     { width:500, height:500, top:-150, left:-100, background:"radial-gradient(circle,rgba(110,231,183,.06) 0%,transparent 70%)" },
-  orb2:     { width:400, height:400, bottom:-100, right:-50, background:"radial-gradient(circle,rgba(56,189,248,.07) 0%,transparent 70%)" },
-  center:   { position:"relative", zIndex:1, width:"100%", display:"flex", justifyContent:"center", padding:20 },
-  card:     { width:"100%", maxWidth:460, background:"rgba(15,22,35,.85)", border:"1px solid rgba(255,255,255,.08)", borderRadius:24, padding:"36px 32px", backdropFilter:"blur(24px)", boxShadow:"0 40px 80px rgba(0,0,0,.5)" },
-  brand:    { display:"flex", alignItems:"center", gap:12, marginBottom:24 },
-  brandIcon:{ width:40, height:40, borderRadius:12, background:"linear-gradient(135deg,#6ee7b7,#38bdf8)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, boxShadow:"0 0 24px rgba(110,231,183,.3)" },
-  brandName:{ fontSize:16, fontWeight:700 },
-  brandTag: { fontSize:11, color:"#56687a" },
-  cardTitle:{ fontSize:22, fontWeight:700, letterSpacing:"-.4px", marginBottom:4 },
-  cardSub:  { fontSize:13, color:"#56687a", marginBottom:22 },
-  fieldWrap:{ marginBottom:14 },
-  label:    { fontSize:11, fontWeight:600, color:"#8a9bb0", textTransform:"uppercase", letterSpacing:".7px" },
-  inputIcon:{ position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", color:"#56687a", fontSize:13, pointerEvents:"none" },
-  input:    { width:"100%", height:44, padding:"0 14px 0 40px", background:"rgba(255,255,255,.04)", border:"1px solid rgba(255,255,255,.08)", borderRadius:12, color:"#eef2f8", fontFamily:"inherit", fontSize:14, outline:"none" },
-  errorMsg: { fontSize:12, color:"#f87171", marginBottom:10, padding:"8px 12px", background:"rgba(248,113,113,.08)", border:"1px solid rgba(248,113,113,.18)", borderRadius:8 },
-  btn:      { width:"100%", height:48, marginTop:6, background:"linear-gradient(135deg,#6ee7b7,#38bdf8)", border:"none", borderRadius:12, color:"#04080f", fontFamily:"inherit", fontSize:15, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" },
-  btnLoading: { opacity:0.7, cursor:"not-allowed" },
-  spinner:  { width:20, height:20, border:"2.5px solid rgba(4,8,15,.3)", borderTop:"2.5px solid #04080f", borderRadius:"50%", animation:"spin .6s linear infinite" },
-  cardFoot: { textAlign:"center", marginTop:18, fontSize:12, color:"#56687a" },
-  cardFootLink: { color:"#6ee7b7", cursor:"pointer", fontWeight:500 },
-  successOverlay: { position:"absolute", inset:0, zIndex:100, display:"flex", alignItems:"center", justifyContent:"center", background:"#04080f" },
-  successInner:   { textAlign:"center" },
-  successCheck:   { width:72, height:72, borderRadius:"50%", background:"linear-gradient(135deg,#6ee7b7,#38bdf8)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:32, margin:"0 auto 20px", boxShadow:"0 0 50px rgba(110,231,183,.4)" },
-  successTitle:   { fontSize:28, fontWeight:700, marginBottom:8 },
-  successSub:     { fontSize:14, color:"#8a9bb0", marginBottom:28 },
-  progressBar:    { width:200, height:3, background:"rgba(255,255,255,.08)", borderRadius:3, margin:"0 auto", overflow:"hidden" },
-  progressFill:   { height:"100%", background:"linear-gradient(90deg,#6ee7b7,#38bdf8)", borderRadius:3, animation:"fillBar 2s .4s ease forwards", width:0 },
-  redirectText:   { fontSize:11, color:"#3d4f68", marginTop:10, fontFamily:"'DM Mono',monospace" },
+const s = {
+  root: {
+    position: "relative",
+    width: "100vw",
+    height: "100vh",
+    background: "#0b0f14",
+    color: "#d6dae0",
+    fontFamily: "'Inter', sans-serif",
+    overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 24,
+  },
+  orb: { position: "absolute", borderRadius: "50%", pointerEvents: "none" },
+  logo: { display: "flex", alignItems: "center", gap: 10, marginBottom: 4 },
+  logoText: { fontSize: 20, fontWeight: 700, letterSpacing: 3, color: "#d6dae0" },
+  logoPay: { color: "#0d9a6c" },
+  center: {
+    position: "relative",
+    zIndex: 1,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    width: "100%",
+    maxWidth: 480,
+    padding: "0 20px",
+  },
+  card: {
+    width: "100%",
+    background: "rgba(13,18,26,0.9)",
+    border: "1px solid rgba(13,154,108,0.2)",
+    borderRadius: 20,
+    padding: "32px 28px",
+    backdropFilter: "blur(24px)",
+    boxShadow: "0 32px 64px rgba(0,0,0,0.5)",
+    animation: "fadeIn 0.4s ease",
+  },
+  cardHeader: { marginBottom: 24 },
+  cardTitle: { fontSize: 22, fontWeight: 700, color: "#d6dae0", marginBottom: 4 },
+  cardSub: { fontSize: 13, color: "#5d776d" },
+  field: { marginBottom: 16 },
+  label: {
+    display: "block",
+    fontSize: 11,
+    fontWeight: 600,
+    color: "#95a5a3",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    marginBottom: 7,
+  },
+  input: {
+    width: "100%",
+    height: 44,
+    padding: "0 14px",
+    background: "rgba(19,37,59,0.5)",
+    border: "1px solid rgba(13,154,108,0.2)",
+    borderRadius: 10,
+    color: "#d6dae0",
+    fontSize: 14,
+    fontFamily: "inherit",
+    transition: "all 0.2s",
+  },
+  eyeBtn: {
+    position: "absolute",
+    right: 10,
+    top: "50%",
+    transform: "translateY(-50%)",
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: 15,
+    padding: 4,
+  },
+  errorBox: {
+    fontSize: 12,
+    color: "#e05c5c",
+    background: "rgba(224,92,92,0.08)",
+    border: "1px solid rgba(224,92,92,0.2)",
+    borderRadius: 8,
+    padding: "10px 14px",
+    marginBottom: 14,
+  },
+  btnPrimary: {
+    width: "100%",
+    height: 46,
+    background: "linear-gradient(135deg, #0d9a6c, #1f7a5c)",
+    border: "none",
+    borderRadius: 10,
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: 600,
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    letterSpacing: "0.3px",
+    transition: "all 0.2s",
+    marginTop: 4,
+  },
+  btnDisabled: { opacity: 0.6, cursor: "not-allowed" },
+  spinner: {
+    width: 20,
+    height: 20,
+    border: "2.5px solid rgba(255,255,255,0.3)",
+    borderTop: "2.5px solid #fff",
+    borderRadius: "50%",
+    animation: "spin 0.6s linear infinite",
+    display: "inline-block",
+  },
+  footer: { textAlign: "center", fontSize: 13, color: "#5d776d", marginTop: 20 },
+  link: { fontSize: 13, color: "#0d9a6c", cursor: "pointer", fontWeight: 500 },
+  overlay: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 100,
+    background: "#0b0f14",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  overlayIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: "50%",
+    background: "linear-gradient(135deg, #0d9a6c, #1f7a5c)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: 28,
+    color: "#fff",
+    margin: "0 auto 16px",
+    boxShadow: "0 0 40px rgba(13,154,108,0.4)",
+  },
+  overlayTitle: { fontSize: 26, fontWeight: 700, color: "#d6dae0", marginBottom: 8 },
+  overlaySub: { fontSize: 14, color: "#95a5a3", marginBottom: 24 },
+  overlayBar: {
+    width: 200,
+    height: 2,
+    background: "rgba(13,154,108,0.2)",
+    borderRadius: 2,
+    margin: "0 auto",
+    overflow: "hidden",
+  },
+  overlayFill: {
+    height: "100%",
+    background: "#0d9a6c",
+    borderRadius: 2,
+    animation: "fillBar 2s ease forwards",
+    width: 0,
+  },
 };

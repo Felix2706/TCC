@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import PageLogin    from "./pages/Pagelogin";
 import PageRegister from "./pages/PageRegister";
 import Sidebar from "./components/Sidebar";
-import Modal   from "./components/Modal";
 import { PageDashboard, PageRelatorios, PageConfig } from "./pages/Pages";
 import PageCartoes from "./pages/PageCartoes";
 import "./style.css";
@@ -52,14 +51,11 @@ export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [pageKey, setPageKey]       = useState(0);
   const [wipe, setWipe]             = useState(null);
-  const [showModal, setShowModal]   = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const toggleRef = useRef(null);
 
   const toggleTheme = useCallback(() => {
     const nextTheme = theme === "dark" ? "light" : "dark";
-    // Chumbo quente escuro → areia clara
     const wipeColor = nextTheme === "dark" ? "#131313" : "#CFC8BC";
     let ox = "50%", oy = "50%";
     if (toggleRef.current) {
@@ -80,7 +76,7 @@ export default function App() {
   };
 
   const handleLogin    = () => setIsLoggedIn(true);
-  const handleRegister = () => setIsLoggedIn(true);
+  const handleRegister = () => setScreen("login");
   const handleLogout   = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userName");
@@ -102,7 +98,6 @@ export default function App() {
   return (
     <div className="app">
       {wipe && <ThemeWipe color={wipe.color} origin={wipe.origin} onDone={clearWipe} />}
-      {showModal && <Modal onClose={() => setShowModal(false)} onSuccess={() => setRefreshKey(k => k + 1)} />}
 
       <Sidebar
         theme={theme}
@@ -120,9 +115,9 @@ export default function App() {
           marginLeft: sidebarWidth,
           transition: "margin-left 0.38s cubic-bezier(0.4,0,0.2,1)",
         }}
-        key={`${pageKey}-${refreshKey}`}
+        key={pageKey}
       >
-        <PageComponent onNewTransaction={() => setShowModal(true)} />
+        <PageComponent />
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ export default function Header({ onNewTransaction }) {
   return (
     <div className="header">
       <div className="header-left">
-        <h2>Olá, {userName} 👋</h2>
+        <h2>Olá, {userName} </h2>
         <p style={{ textTransform: "capitalize" }}>{today}</p>
       </div>
       <div className="header-right">

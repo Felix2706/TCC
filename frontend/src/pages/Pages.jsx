@@ -13,7 +13,7 @@ const MONTH_NAMES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out"
 const CATEGORIES  = ["Moradia","Alimentação","Transporte","Assinatura","Saúde","Lazer","Outros","Salário","Freelance","Investimento"];
 
 /* ══════════════════════════════════════════════
-   SPARKLINE (sem alterações)
+   SPARKLINE
 ══════════════════════════════════════════════ */
 const monthData = {
   "6M": [3200, 4100, 3750, 5200, 4800, 5800],
@@ -29,10 +29,16 @@ function Sparkline({ tab }) {
   const W = 500, H = 90, pad = 10;
   const min = Math.min(...data) * 0.92;
   const max = Math.max(...data) * 1.05;
-  const toX = (i) => pad + (i / (data.length - 1 || 1)) * (W - pad * 2);
-  const toY = (v) => H - pad - ((v - min) / (max - min)) * (H - pad * 2);
-  const points = data.map((v, i) => `${toX(i)},${toY(v)}`).join(" ");
-  const areaPoints = `${toX(0)},${H} ${points} ${toX(data.length - 1)},${H}`;
+  const toX = (i) => pad + (i / (Math.max(data.length - 1, 1))) * (W - pad * 2);
+  const toY = (v) => H - pad - ((v - min) / ((max - min) || 1)) * (H - pad * 2);
+  const pts = data.map((v, i) => [toX(i), toY(v)]);
+  const points = pts.map(([x, y]) => `${x},${y}`).join(" ");
+  const areaPoints = [
+    `${pts[0][0]},${H}`,
+    ...pts.map(([x, y]) => `${x},${y}`),
+    `${pts[pts.length - 1][0]},${H}`,
+  ].join(" ");
+
   return (
     <div className="sparkline-wrap">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
@@ -44,8 +50,8 @@ function Sparkline({ tab }) {
         </defs>
         <polygon points={areaPoints} fill="url(#sparkGrad)" />
         <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        {data.map((v, i) => (
-          <circle key={i} cx={toX(i)} cy={toY(v)} r="3.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
+        {pts.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="3.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
         ))}
       </svg>
       <div className="chart-labels">
@@ -56,7 +62,7 @@ function Sparkline({ tab }) {
 }
 
 /* ══════════════════════════════════════════════
-   SPENDING WIDGET (sem alterações)
+   SPENDING WIDGET
 ══════════════════════════════════════════════ */
 const spendingData = [
   { label: "Moradia",     pct: 38, value: "R$ 722,72", color: "#6ee7b7", icon: "🏠" },
@@ -65,6 +71,7 @@ const spendingData = [
   { label: "Assinaturas", pct: 14, value: "R$ 266,27", color: "#a78bfa", icon: "📱" },
   { label: "Outros",      pct: 10, value: "R$ 190,19", color: "#f87171", icon: "📦" },
 ];
+
 /* ══════════════════════════════════════════════
    FINANCIAL HEALTH SCORE
 ══════════════════════════════════════════════ */
@@ -111,24 +118,14 @@ function HealthScore({ transactions }) {
     requestAnimationFrame(tick);
   }, [animated, score]);
 
-  // Meia lua PARA CIMA — arco de 180° na parte de cima
   const cx = 130, cy = 110, R = 90;
-
-  // Ponto no arco: ângulo 0 = direita, PI = esquerda, arco superior = PI até 2PI (ou 0)
-  // Usamos: início = 180° (esquerda), fim = 0° (direita), sentido anti-horário = meia lua em cima
   const polarX = (angle) => cx + R * Math.cos((angle * Math.PI) / 180);
   const polarY = (angle) => cy - R * Math.sin((angle * Math.PI) / 180);
-
-  // Arco de fundo: 0° a 180° (meia lua em cima)
   const bgArc = `M ${polarX(0)} ${polarY(0)} A ${R} ${R} 0 0 0 ${polarX(180)} ${polarY(180)}`;
-
-  // Arco preenchido proporcional ao score
-  const fillAngle = animated ? score * 1.8 : 0; // 0-100 → 0-180°
+  const fillAngle = animated ? score * 1.8 : 0;
   const fillArc = fillAngle > 0
     ? `M ${polarX(0)} ${polarY(0)} A ${R} ${R} 0 ${fillAngle > 180 ? 1 : 0} 0 ${polarX(fillAngle)} ${polarY(fillAngle)}`
     : "";
-
-  // Agulha
   const needleAngle = animated ? fillAngle : 0;
   const needleX = polarX(needleAngle);
   const needleY = polarY(needleAngle);
@@ -137,7 +134,6 @@ function HealthScore({ transactions }) {
     <div className="spending-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <h3>Saúde Financeira</h3>
 
-      {/* SVG meia lua */}
       <div style={{ display: "flex", justifyContent: "center" }}>
         <svg width="260" height="130" viewBox="0 0 260 130" style={{ overflow: "visible" }}>
           <defs>
@@ -146,11 +142,7 @@ function HealthScore({ transactions }) {
               <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-
-          {/* Trilha de fundo */}
           <path d={bgArc} fill="none" stroke="var(--surface2)" strokeWidth="16" strokeLinecap="round"/>
-
-          {/* Segmentos de cor (fundo) */}
           {[
             { from: 0,   to: 45,  color: "#f87171" },
             { from: 45,  to: 90,  color: "#fb923c" },
@@ -162,16 +154,12 @@ function HealthScore({ transactions }) {
               fill="none" stroke={seg.color} strokeWidth="16" opacity="0.18" strokeLinecap="butt"
             />
           ))}
-
-          {/* Arco preenchido */}
           {fillArc && (
             <path d={fillArc} fill="none" stroke={main} strokeWidth="16" strokeLinecap="round"
               filter="url(#glow2)"
               style={{ transition: "all 1.4s cubic-bezier(0.16,1,0.3,1)" }}
             />
           )}
-
-          {/* Marcações */}
           {[0, 45, 90, 135, 180].map((a) => (
             <line key={a}
               x1={cx + (R - 8)  * Math.cos((a * Math.PI) / 180)}
@@ -181,24 +169,16 @@ function HealthScore({ transactions }) {
               stroke="var(--border-hover)" strokeWidth="1.5"
             />
           ))}
-
-          {/* Labels 0 e 100 */}
           <text x={polarX(0)  + 10} y={polarY(0)  + 4}  fontSize="9" fill="var(--text-muted)" fontFamily="DM Mono">0</text>
           <text x={polarX(180) - 20} y={polarY(180) + 4} fontSize="9" fill="var(--text-muted)" fontFamily="DM Mono">100</text>
-
-          {/* Agulha */}
           <line
             x1={cx} y1={cy}
             x2={needleX} y2={needleY}
             stroke={main} strokeWidth="3" strokeLinecap="round"
             style={{ transition: "all 1.4s cubic-bezier(0.16,1,0.3,1)", filter: `drop-shadow(0 0 5px ${main})` }}
           />
-
-          {/* Pino central */}
           <circle cx={cx} cy={cy} r="7" fill={main} style={{ filter: `drop-shadow(0 0 8px ${main})` }}/>
           <circle cx={cx} cy={cy} r="3.5" fill="var(--surface)"/>
-
-          {/* Score e label centralizados abaixo do pino */}
           <text x={cx} y={cy + 22} textAnchor="middle" fontSize="26" fontWeight="700"
             fill={main} fontFamily="DM Mono, monospace"
             style={{ filter: `drop-shadow(0 0 8px ${main})` }}>
@@ -208,7 +188,6 @@ function HealthScore({ transactions }) {
         </svg>
       </div>
 
-      {/* Badge label */}
       <div style={{ textAlign: "center", marginTop: -4 }}>
         <span style={{
           fontSize: 12, fontWeight: 700, color: main,
@@ -220,7 +199,6 @@ function HealthScore({ transactions }) {
         </span>
       </div>
 
-      {/* Métricas */}
       <div style={{ display: "flex", gap: 8 }}>
         {[
           { label: "Entradas", value: `R$ ${totalEntradas.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`, color: "var(--accent)" },
@@ -237,7 +215,6 @@ function HealthScore({ transactions }) {
         ))}
       </div>
 
-      {/* Dica */}
       <div style={{
         padding: "9px 12px", background: `${main}0d`,
         border: `1px solid ${main}28`, borderRadius: 10,
@@ -250,7 +227,7 @@ function HealthScore({ transactions }) {
 }
 
 /* ══════════════════════════════════════════════
-   GOALS STACK (corrigido)
+   GOALS STACK
 ══════════════════════════════════════════════ */
 const goals = [
   { icon:"✈️", name:"Viagem Europa",  desc:"Julho 2026",       current:3200,  target:8000,  color:"#38bdf8", colorBg:"rgba(56,189,248,0.10)",  monthly:"R$ 400/mês" },
@@ -269,10 +246,8 @@ function GoalsStack({ visible }) {
         <span className="goals-count">{activeIdx + 1} / {goals.length}</span>
       </div>
       <div style={{ position: "relative", paddingBottom: 18 }}>
-        {/* cards de fundo */}
         <div style={{ position:"absolute", bottom:0, left:16, right:16, height:18, background:"#090d18", borderRadius:"var(--radius)", border:"1px solid rgba(255,255,255,0.03)", opacity:0.4, zIndex:0, pointerEvents:"none" }} />
         <div style={{ position:"absolute", bottom:0, left:8, right:8, height:18, background:"var(--surface3)", borderRadius:"var(--radius)", border:"1px solid var(--border)", opacity:0.65, zIndex:1, pointerEvents:"none" }} />
-        {/* card ativo */}
         <div className="goal-stack-card goal-stack-card--active" style={{ position:"relative", zIndex:2 }}>
           <div className="goal-card-top">
             <div className="goal-icon-wrap" style={{ background: g.colorBg }}>
@@ -330,8 +305,6 @@ function FilterBar({ filters, onChange, total }) {
   return (
     <div className="filter-bar">
       <span className="filter-label">Filtrar:</span>
-
-      {/* Tipo */}
       <button
         className={`filter-chip${filters.type === "credit" ? " active" : ""}`}
         onClick={() => setFilter("type", filters.type === "credit" ? "" : "credit")}
@@ -340,33 +313,23 @@ function FilterBar({ filters, onChange, total }) {
         className={`filter-chip${filters.type === "debit" ? " active-red" : ""}`}
         onClick={() => setFilter("type", filters.type === "debit" ? "" : "debit")}
       >↓ Saídas</button>
-
       <div className="filter-sep" />
-
-      {/* Mês */}
       <select className="filter-select" value={filters.month || ""} onChange={e => setFilter("month", e.target.value)}>
         <option value="">Todos os meses</option>
         {MONTH_NAMES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
       </select>
-
-      {/* Ano */}
       <select className="filter-select" value={filters.year || now.getFullYear()} onChange={e => setFilter("year", e.target.value)}>
         {years.map(y => <option key={y} value={y}>{y}</option>)}
       </select>
-
-      {/* Categoria */}
       <select className="filter-select" value={filters.category || ""} onChange={e => setFilter("category", e.target.value)}>
         <option value="">Todas as categorias</option>
         {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
       </select>
-
-      {/* Limpar */}
       {isActive && (
         <button className="filter-clear" onClick={() => onChange({ year: now.getFullYear() })}>
           ✕ Limpar
         </button>
       )}
-
       <span className="filter-count">{total} transaç{total === 1 ? "ão" : "ões"}</span>
     </div>
   );
@@ -382,6 +345,7 @@ function formatDate(dateStr) {
   const d = new Date(dateStr);
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 }
+
 /* ══════════════════════════════════════════════
    COUNTDOWN HOOK
 ══════════════════════════════════════════════ */
@@ -424,7 +388,7 @@ function BillCard({ bill, onPay, onDelete, index }) {
 
   const handlePay = async () => {
     setPaying(true);
-    await onPay(bill._id);
+    await onPay(bill.id);
   };
 
   return (
@@ -441,14 +405,11 @@ function BillCard({ bill, onPay, onDelete, index }) {
       onMouseEnter={e => { e.currentTarget.style.transform = "translateX(4px)"; e.currentTarget.style.boxShadow = `0 4px 20px ${c.glow}`; }}
       onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}
     >
-      {/* Barra lateral colorida */}
       <div style={{
         position: "absolute", left: 0, top: 0, bottom: 0, width: 3,
         background: c.main, borderRadius: "14px 0 0 14px",
         boxShadow: `0 0 8px ${c.glow}`,
       }} />
-
-      {/* Ícone */}
       <div style={{
         width: 38, height: 38, borderRadius: 11,
         background: `${c.main}18`,
@@ -457,8 +418,6 @@ function BillCard({ bill, onPay, onDelete, index }) {
       }}>
         {bill.icon}
       </div>
-
-      {/* Info */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)", marginBottom: 2 }}>
           {bill.name}
@@ -477,8 +436,6 @@ function BillCard({ bill, onPay, onDelete, index }) {
           </span>
         </div>
       </div>
-
-      {/* Countdown + valor */}
       <div style={{ textAlign: "right", flexShrink: 0 }}>
         <div style={{
           fontSize: 13, fontWeight: 700,
@@ -487,8 +444,6 @@ function BillCard({ bill, onPay, onDelete, index }) {
         }}>
           R$ {bill.amount.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
         </div>
-
-        {/* Pagar */}
         <button
           onClick={handlePay}
           disabled={paying}
@@ -521,9 +476,9 @@ const BILL_CATEGORIES = [
 ];
 
 function BillModal({ onClose, onSave }) {
-  const [form, setForm]     = useState({ name: "", amount: "", dueDate: "", icon: "📄", category: "Outros" });
+  const [form, setForm]       = useState({ name: "", amount: "", dueDate: "", icon: "📄", category: "Outros" });
   const [loading, setLoading] = useState(false);
-  const [error, setError]   = useState("");
+  const [error, setError]     = useState("");
 
   const handleCat = (cat) => setForm(f => ({ ...f, category: cat.label, icon: cat.icon }));
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
@@ -551,7 +506,6 @@ function BillModal({ onClose, onSave }) {
           <h2 className="modal-title">Nova conta a pagar</h2>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
-
         <div className="modal-section-label">Categoria</div>
         <div className="modal-categories">
           {BILL_CATEGORIES.map(cat => (
@@ -563,11 +517,9 @@ function BillModal({ onClose, onSave }) {
             </button>
           ))}
         </div>
-
         <div className="modal-section-label">Descrição</div>
         <input className="modal-input" name="name" placeholder="Ex: Aluguel, Netflix..."
           value={form.name} onChange={handleChange} />
-
         <div className="modal-row">
           <div style={{ flex: 1 }}>
             <div className="modal-section-label">Valor (R$)</div>
@@ -580,9 +532,7 @@ function BillModal({ onClose, onSave }) {
               value={form.dueDate} onChange={handleChange} />
           </div>
         </div>
-
         {error && <div className="modal-error">{error}</div>}
-
         <div className="modal-actions">
           <button className="modal-btn-cancel" onClick={onClose}>Cancelar</button>
           <button className="modal-btn-save modal-btn-save--debit"
@@ -637,7 +587,6 @@ function BillsWidget() {
     <div className="spending-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {showModal && <BillModal onClose={() => setShowModal(false)} onSave={handleSave} />}
 
-      {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h3 style={{ margin: 0 }}>📅 Contas a pagar</h3>
         <button onClick={() => setShowModal(true)} style={{
@@ -651,7 +600,6 @@ function BillsWidget() {
         </button>
       </div>
 
-      {/* Resumo */}
       <div style={{ display: "flex", gap: 8 }}>
         <div style={{
           flex: 1, background: "var(--surface2)", borderRadius: 10,
@@ -677,7 +625,6 @@ function BillsWidget() {
         </div>
       </div>
 
-      {/* Lista */}
       <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto" }}>
         {loading && (
           <div style={{ color: "var(--text-muted)", fontSize: 13, textAlign: "center", padding: 20 }}>
@@ -691,7 +638,7 @@ function BillsWidget() {
           </div>
         )}
         {!loading && bills.map((bill, i) => (
-          <BillCard key={bill._id} bill={bill} index={i}
+          <BillCard key={bill.id} bill={bill} index={i}
             onPay={handlePay}
             onDelete={async (id) => { await deleteBill(id); fetchBills(); }}
           />
@@ -700,16 +647,18 @@ function BillsWidget() {
     </div>
   );
 }
+
 /* ══════════════════════════════════════════════
    PAGE DASHBOARD
 ══════════════════════════════════════════════ */
-export function PageDashboard({ onNewTransaction }) {
+export function PageDashboard() {
   const now = new Date();
   const [chartTab, setChartTab]     = useState("6M");
   const [visible, setVisible]       = useState(false);
   const [transactions, setTx]       = useState([]);
   const [loadingTx, setLoadingTx]   = useState(true);
   const [filters, setFilters]       = useState({ year: now.getFullYear() });
+  const [showModal, setShowModal]   = useState(false); // ← Modal mora aqui agora
 
   const fetchTx = useCallback(async () => {
     setLoadingTx(true);
@@ -741,7 +690,18 @@ export function PageDashboard({ onNewTransaction }) {
 
   return (
     <div className="page">
-      <Header onNewTransaction={onNewTransaction} />
+      {/* Modal mora aqui — onSuccess chama fetchTx direto */}
+      {showModal && (
+        <Modal
+          onClose={() => setShowModal(false)}
+          onSuccess={() => {
+            fetchTx();
+            setShowModal(false);
+          }}
+        />
+      )}
+
+      <Header onNewTransaction={() => setShowModal(true)} />
 
       <div className="cards">
         <Card title="Entradas"   value={totalEntradas.toFixed(2)} icon="↑" iconClass="green"  colorClass="positive" change="12%" changeType="up"  isMoney />
@@ -751,20 +711,20 @@ export function PageDashboard({ onNewTransaction }) {
       </div>
 
       <div className="dash-grid" style={{ marginBottom: 14 }}>
-  <div className="chart-card">
-    <div className="chart-card-header">
-      <h3>Entradas ao longo do tempo</h3>
-      <div className="chart-tabs">
-        {["1M","3M","6M"].map(t => (
-          <button key={t} className={`chart-tab${chartTab === t ? " active" : ""}`} onClick={() => setChartTab(t)}>{t}</button>
-        ))}
+        <div className="chart-card">
+          <div className="chart-card-header">
+            <h3>Entradas ao longo do tempo</h3>
+            <div className="chart-tabs">
+              {["1M","3M","6M"].map(t => (
+                <button key={t} className={`chart-tab${chartTab === t ? " active" : ""}`} onClick={() => setChartTab(t)}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <p className="chart-subtitle">Maio 2025 — <strong>R$ {formatBRL(totalEntradas)}</strong></p>
+          <Sparkline tab={chartTab} />
+        </div>
+        <BillsWidget />
       </div>
-    </div>
-    <p className="chart-subtitle">Maio 2025 — <strong>R$ {formatBRL(totalEntradas)}</strong></p>
-    <Sparkline tab={chartTab} />
-  </div>
-  <BillsWidget />
-</div>
 
       <div className="bottom-grid">
         <div className="transactions">
@@ -773,7 +733,6 @@ export function PageDashboard({ onNewTransaction }) {
             <span className="view-all">Ver todas →</span>
           </div>
 
-          {/* ─ Filtros ─ */}
           <div style={{ padding: "12px 20px 0" }}>
             <FilterBar filters={filters} onChange={setFilters} total={transactions.length} />
           </div>
@@ -783,12 +742,12 @@ export function PageDashboard({ onNewTransaction }) {
           {!loadingTx && transactions.length === 0 && (
             <div className="tx-empty">
               <span>Nenhuma transação encontrada.</span>
-<span>{Object.values(filters).some(v => v && v !== now.getFullYear()) ? "Tente mudar os filtros." : 'Clique em "+ Nova transação" para começar.'}</span>
+              <span>{Object.values(filters).some(v => v && v !== now.getFullYear()) ? "Tente mudar os filtros." : 'Clique em "+ Nova transação" para começar.'}</span>
             </div>
           )}
 
           {!loadingTx && transactions.slice(0, 8).map((tx, i) => (
-            <div className="tx-row" key={tx._id} style={{ animationDelay: `${i * 0.06}s` }}>
+            <div className="tx-row" key={tx.id} style={{ animationDelay: `${i * 0.06}s` }}>
               <div className="tx-icon">{tx.icon}</div>
               <div className="tx-info">
                 <div className="tx-name">{tx.name}</div>
@@ -797,7 +756,7 @@ export function PageDashboard({ onNewTransaction }) {
               <div className={`tx-amount ${tx.type}`}>
                 {tx.type === "credit" ? "+" : "-"}R$ {formatBRL(tx.amount)}
               </div>
-              <button className="tx-delete" onClick={() => handleDelete(tx._id)} title="Remover">✕</button>
+              <button className="tx-delete" onClick={() => handleDelete(tx.id)} title="Remover">✕</button>
             </div>
           ))}
         </div>
@@ -811,8 +770,6 @@ export function PageDashboard({ onNewTransaction }) {
 /* ══════════════════════════════════════════════
    PAGE RELATÓRIOS
 ══════════════════════════════════════════════ */
-
-// Chart.js só é carregado uma vez
 let chartJsLoaded = false;
 function loadChartJs() {
   return new Promise((resolve) => {
@@ -824,7 +781,6 @@ function loadChartJs() {
   });
 }
 
-// Paleta fixa
 const CHART_COLORS = ["#6ee7b7","#38bdf8","#fbbf24","#a78bfa","#f87171","#34d399","#60a5fa","#fb923c","#e879f9","#4ade80"];
 
 function BarChartMensal({ summary, year }) {
@@ -838,7 +794,6 @@ function BarChartMensal({ summary, year }) {
       const labels  = MONTH_NAMES;
       const credits = MONTH_NAMES.map((_, i) => summary[i + 1]?.credit || 0);
       const debits  = MONTH_NAMES.map((_, i) => summary[i + 1]?.debit  || 0);
-
       chartRef.current = new window.Chart(canvasRef.current, {
         type: "bar",
         data: {
@@ -888,7 +843,6 @@ function LineChartSaldo({ summary, year }) {
         accumulated += s.credit - s.debit;
         return Math.round(accumulated);
       });
-
       chartRef.current = new window.Chart(canvasRef.current, {
         type: "line",
         data: {
@@ -941,7 +895,6 @@ function DonutCategoria({ catData, month }) {
       const labels = catData.map(c => c._id);
       const values = catData.map(c => Math.round(c.total));
       const colors = catData.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]);
-
       chartRef.current = new window.Chart(canvasRef.current, {
         type: "doughnut",
         data: { labels, datasets: [{ data: values, backgroundColor: colors.map(c => c + "bb"), borderColor: colors, borderWidth: 2, hoverOffset: 6 }] },
@@ -986,11 +939,11 @@ function DonutCategoria({ catData, month }) {
 
 export function PageRelatorios() {
   const now = new Date();
-  const [year, setYear]         = useState(now.getFullYear());
-  const [month, setMonth]       = useState(now.getMonth() + 1);
-  const [summary, setSummary]   = useState(null);
-  const [catData, setCatData]   = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [year, setYear]       = useState(now.getFullYear());
+  const [month, setMonth]     = useState(now.getMonth() + 1);
+  const [summary, setSummary] = useState(null);
+  const [catData, setCatData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -1010,7 +963,6 @@ export function PageRelatorios() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  // Totais do ano
   const totalEntradas = summary ? Object.values(summary).reduce((s, m) => s + (m.credit || 0), 0) : 0;
   const totalSaidas   = summary ? Object.values(summary).reduce((s, m) => s + (m.debit  || 0), 0) : 0;
   const saldoAnual    = totalEntradas - totalSaidas;
@@ -1023,20 +975,17 @@ export function PageRelatorios() {
           <p>Visão geral das suas finanças</p>
         </div>
         <div className="header-right">
-          {/* Seletor de ano */}
           <div className="year-selector">
             <button className="year-btn" onClick={() => setYear(y => y - 1)}>‹</button>
             <span className="year-label">{year}</span>
             <button className="year-btn" onClick={() => setYear(y => Math.min(y + 1, now.getFullYear()))}>›</button>
           </div>
-          {/* Seletor de mês (para o donut) */}
           <select className="filter-select" value={month} onChange={e => setMonth(Number(e.target.value))}>
             {MONTH_NAMES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
           </select>
         </div>
       </div>
 
-      {/* Totais do ano */}
       <div className="relatorio-totals">
         <div className="relatorio-total-card" style={{ animationDelay:"0.04s" }}>
           <div className="relatorio-total-label">Entradas {year}</div>
@@ -1060,7 +1009,6 @@ export function PageRelatorios() {
         </div>
       ) : (
         <>
-          {/* Gráficos lado a lado */}
           <div className="relatorio-grid">
             <div className="relatorio-card">
               <div className="relatorio-card-header">
@@ -1069,7 +1017,6 @@ export function PageRelatorios() {
               </div>
               <BarChartMensal summary={summary} year={year} />
             </div>
-
             <div className="relatorio-card">
               <div className="relatorio-card-header">
                 <h3>Evolução do saldo</h3>
@@ -1078,8 +1025,6 @@ export function PageRelatorios() {
               <LineChartSaldo summary={summary} year={year} />
             </div>
           </div>
-
-          {/* Donut por categoria (largura total) */}
           <div className="relatorio-card full-width" style={{ marginTop: 0 }}>
             <div className="relatorio-card-header">
               <h3>Gastos por categoria</h3>
@@ -1100,10 +1045,8 @@ export function PageRelatorios() {
 }
 
 /* ══════════════════════════════════════════════
-   PAGES PLACEHOLDER
+   PAGE CONFIG
 ══════════════════════════════════════════════ */
-
-
 export function PageConfig() {
   return (
     <div className="page">

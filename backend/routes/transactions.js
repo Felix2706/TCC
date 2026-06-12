@@ -1,164 +1,128 @@
 import express from "express";
-import mongoose from "mongoose";
+import { db } from "../firebase.js";
+import requireAuth from "../middleware/auth.js";
 
 const router = express.Router();
 
-const transactionSchema = new mongoose.Schema(
-  {
-    name:     { type: String, required: true },
-    amount:   { type: Number, required: true },
-    type:     { type: String, enum: ["credit", "debit"], required: true },
-    category: { type: String, required: true },
-    icon:     { type: String, default: "💰" },
-    date:     { type: Date, default: Date.now },
-  },
-  { timestamps: true }
-);
-
-const Transaction = mongoose.model("Transaction", transactionSchema);
-
 /* ─── GET /api/transactions ─── */
-// Query params opcionais: ?type=debit&category=Moradia&month=5&year=2025&limit=50
-router.get("/", async (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   try {
     const { type, category, month, year, limit } = req.query;
-    const filter = {};
+    const userId = req.user.id;
 
-    if (type)     filter.type = type;
-    if (category) filter.category = category;
+    let query = db.collection("transactions").where("userId", "==", userId);
 
+    if (type) query = query.where("type", "==", type);
+    if (category) query = query.where("category", "==", category);
+
+    const snapshot = await query.orderBy("date", "desc").limit(parseInt(limit) || 200).get();
+
+    let transactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    // Filtro por mês/ano no lado do servidor (Firestore não suporta range + where combinados facilmente)
     if (month || year) {
-      const y = parseInt(year)  || new Date().getFullYear();
+      const y = parseInt(year) || new Date().getFullYear();
       const m = parseInt(month) || null;
-
-      if (m) {
-        // início e fim do mês
-        filter.date = {
-          $gte: new Date(y, m - 1, 1),
-          $lt:  new Date(y, m, 1),
-        };
-      } else {
-        // só ano
-        filter.date = {
-          $gte: new Date(y, 0, 1),
-          $lt:  new Date(y + 1, 0, 1),
-        };
-      }
+      transactions = transactions.filter(tx => {
+        const d = new Date(tx.date);
+        if (m) return d.getFullYear() === y && d.getMonth() + 1 === m;
+        return d.getFullYear() === y;
+      });
     }
 
-    const maxLimit = Math.min(parseInt(limit) || 200, 500);
-    const transactions = await Transaction.find(filter).sort({ date: -1 }).limit(maxLimit);
     res.json(transactions);
   } catch (err) {
-    res.status(500).json({ error: "Erro ao buscar transações." });
+    res.status(500).json({ error: "Erro ao buscar transações.", detail: err.message });
   }
 });
 
 /* ─── GET /api/transactions/summary ─── */
-// Retorna totais agrupados por mês para o gráfico de relatórios
-// Query: ?year=2025
-router.get("/summary", async (req, res) => {
+router.get("/summary", requireAuth, async (req, res) => {
   try {
     const year = parseInt(req.query.year) || new Date().getFullYear();
+    const userId = req.user.id;
 
-    const result = await Transaction.aggregate([
-      {
-        $match: {
-          date: {
-            $gte: new Date(year, 0, 1),
-            $lt:  new Date(year + 1, 0, 1),
-          },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            month: { $month: "$date" },
-            type:  "$type",
-          },
-          total: { $sum: { $abs: "$amount" } },
-        },
-      },
-      { $sort: { "_id.month": 1 } },
-    ]);
-
-    // Formata em objeto { 1: { credit: 0, debit: 0 }, 2: {...}, ... }
+    const snapshot = await db.collection("transactions").where("userId", "==", userId).get();
     const summary = {};
-    for (let i = 1; i <= 12; i++) {
-      summary[i] = { credit: 0, debit: 0 };
-    }
-    result.forEach(({ _id, total }) => {
-      summary[_id.month][_id.type] = total;
+    for (let i = 1; i <= 12; i++) summary[i] = { credit: 0, debit: 0 };
+
+    snapshot.docs.forEach(doc => {
+      const tx = doc.data();
+      const d = new Date(tx.date);
+      if (d.getFullYear() === year) {
+        const m = d.getMonth() + 1;
+        summary[m][tx.type] = (summary[m][tx.type] || 0) + Math.abs(tx.amount);
+      }
     });
 
     res.json(summary);
   } catch (err) {
-    res.status(500).json({ error: "Erro ao gerar sumário." });
+    res.status(500).json({ error: "Erro ao gerar sumário.", detail: err.message });
   }
 });
 
 /* ─── GET /api/transactions/by-category ─── */
-// Totais agrupados por categoria (para o donut do relatório)
-// Query: ?month=5&year=2025&type=debit
-router.get("/by-category", async (req, res) => {
+router.get("/by-category", requireAuth, async (req, res) => {
   try {
     const { month, year, type } = req.query;
-    const y = parseInt(year)  || new Date().getFullYear();
+    const y = parseInt(year) || new Date().getFullYear();
     const m = parseInt(month) || new Date().getMonth() + 1;
+    const userId = req.user.id;
 
-    const match = {
-      date: {
-        $gte: new Date(y, m - 1, 1),
-        $lt:  new Date(y, m, 1),
-      },
-    };
-    if (type) match.type = type;
+    const snapshot = await db.collection("transactions").where("userId", "==", userId).get();
+    const map = {};
 
-    const result = await Transaction.aggregate([
-      { $match: match },
-      {
-        $group: {
-          _id:   "$category",
-          total: { $sum: { $abs: "$amount" } },
-          icon:  { $first: "$icon" },
-          type:  { $first: "$type" },
-        },
-      },
-      { $sort: { total: -1 } },
-    ]);
+    snapshot.docs.forEach(doc => {
+      const tx = doc.data();
+      const d = new Date(tx.date);
+      if (d.getFullYear() === y && d.getMonth() + 1 === m) {
+        if (type && tx.type !== type) return;
+        if (!map[tx.category]) map[tx.category] = { total: 0, icon: tx.icon, type: tx.type };
+        map[tx.category].total += Math.abs(tx.amount);
+      }
+    });
+
+    const result = Object.entries(map)
+      .map(([_id, v]) => ({ _id, ...v }))
+      .sort((a, b) => b.total - a.total);
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: "Erro ao buscar por categoria." });
+    res.status(500).json({ error: "Erro ao buscar por categoria.", detail: err.message });
   }
 });
 
 /* ─── POST /api/transactions ─── */
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
   try {
     const { name, amount, type, category, icon, date } = req.body;
-    const transaction = new Transaction({
+    const userId = req.user.id;
+
+    const tx = {
+      userId,
       name,
       amount: type === "debit" ? -Math.abs(amount) : Math.abs(amount),
       type,
       category,
-      icon,
-      date: date || Date.now(),
-    });
-    const saved = await transaction.save();
-    res.status(201).json(saved);
+      icon: icon || "💰",
+      date: date || new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+
+    const ref = await db.collection("transactions").add(tx);
+    res.status(201).json({ id: ref.id, ...tx });
   } catch (err) {
     res.status(400).json({ error: "Erro ao criar transação.", detail: err.message });
   }
 });
 
 /* ─── DELETE /api/transactions/:id ─── */
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, async (req, res) => {
   try {
-    await Transaction.findByIdAndDelete(req.params.id);
+    await db.collection("transactions").doc(req.params.id).delete();
     res.json({ message: "Transação removida." });
   } catch (err) {
-    res.status(500).json({ error: "Erro ao remover transação." });
+    res.status(500).json({ error: "Erro ao remover transação.", detail: err.message });
   }
 });
 

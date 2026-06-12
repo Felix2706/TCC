@@ -1,12 +1,10 @@
 import "dotenv/config";
-console.log("🔍 MONGO_URI:", process.env.MONGO_URI); // linha de debug
-import "dotenv/config";
 import express from "express";
-import mongoose from "mongoose";
 import cors from "cors";
 import transactionRoutes from "./routes/transactions.js";
-import authRoutes from "./routes/auth.js";  
-import billRoutes from "./routes/Bills.js";
+import authRoutes from "./routes/auth.js";
+import billRoutes from "./routes/bills.js";
+import openfinanceRoutes from "./routes/openfinance.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -17,23 +15,17 @@ app.use(express.json());
 
 /* ─── ROTAS ─── */
 app.use("/api/transactions", transactionRoutes);
-app.use("/api/auth", authRoutes);  
-app.use("/api/bills", billRoutes);  
+app.use("/api/auth", authRoutes);
+app.use("/api/bills", billRoutes);
+app.use("/api/openfinance", openfinanceRoutes);
 
 /* ─── ROTA DE TESTE ─── */
 app.get("/", (req, res) => {
-  res.json({ message: "Backend TCC rodando!" });
+  res.json({ message: "Backend LuxosPay rodando!" });
 });
 
-/* ─── CONEXÃO MONGODB ─── */
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("✅ MongoDB conectado!");
-    app.listen(PORT, () => {
-      console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error("❌ Erro ao conectar no MongoDB:", err.message);
-  });
+/* ─── START ─── */
+app.listen(PORT, () => {
+  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
+  console.log(`🔥 Firebase Firestore conectado!`);
+});
